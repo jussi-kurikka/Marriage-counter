@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Marriage counter</title>
+
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#141b2d;
+      --card: rgba(255,255,255,.08);
+      --border: rgba(255,255,255,.14);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.65);
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --radius: 22px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% 15%, rgba(120,140,255,.25), transparent 55%),
+        radial-gradient(900px 600px at 85% 35%, rgba(255,140,190,.18), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      padding: 18px;
+    }
+
+    .wrap{ width:min(720px, 100%); }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      padding: 22px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glow{
+      position:absolute;
+      inset:-140px -140px auto auto;
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.18), transparent 60%);
+      transform: rotate(12deg);
+      pointer-events:none;
+      opacity:.9;
+    }
+
+    .header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom: 14px;
+    }
+
+    .title{
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: .2px;
+      margin:0;
+    }
+
+    .badge{
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,.18);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.15);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .tile{
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.14);
+      border-radius: 18px;
+      padding: 14px 12px;
+      text-align:center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+
+    .num{
+      font-size: clamp(34px, 6vw, 56px);
+      font-weight: 850;
+      letter-spacing: -1px;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      transition: transform .15s ease, opacity .15s ease;
+    }
+
+    .label{
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: .3px;
+      text-transform: uppercase;
+    }
+
+    .subtitle{
+      margin: 10px 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .progress{
+      height: 12px;
+      width: 100%;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      overflow:hidden;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    }
+
+    .bar{
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(120,140,255,.95), rgba(255,140,190,.90));
+      transition: width .6s ease;
+    }
+
+    .row{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .row strong{ color: rgba(255,255,255,.85); font-weight: 650; }
+
+    .footer{
+      margin-top: 14px;
+      color: rgba(255,255,255,.55);
+      font-size: 12px;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    @media (max-width: 520px){
+      .grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="glow"></div>
+
+      <div class="header">
+        <h1 class="title">Marriage counter</h1>
+        <div class="badge">Tokyo (+09:00)</div>
+      </div>
+
+      <div class="subtitle" id="line">—</div>
+
+      <div class="grid" aria-label="countdown">
+        <div class="tile"><div class="num" id="d">—</div><div class="label">days</div></div>
+        <div class="tile"><div class="num" id="h">—</div><div class="label">hours</div></div>
+        <div class="tile"><div class="num" id="m">—</div><div class="label">minutes</div></div>
+        <div class="tile"><div class="num" id="s">—</div><div class="label">seconds</div></div>
+      </div>
+
+      <div style="height:14px"></div>
+
+      <div class="progress" aria-label="progress">
+        <div class="bar" id="bar"></div>
+      </div>
+
+      <div class="row">
+        <div>Start: <strong id="start">—</strong></div>
+        <div>End: <strong id="end">—</strong></div>
+        <div>Done: <strong id="pct">—</strong></div>
+      </div>
+
+      <div class="footer">
+        <div id="passed">—</div>
+        <div id="now">—</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ✅ Kaikille sama aloitus (Tokyo)
+    const START = new Date("2026-02-21T00:00:00+09:00");
+    const TOTAL_DAYS = 1000;
+
+    // Loppu = start + 1000 päivää
+    const END = new Date(START.getTime() + TOTAL_DAYS * 24 * 60 * 60 * 1000);
+
+    function pad2(n){ return String(n).padStart(2, "0"); }
+
+    function fmtDate(d){
+      const y = d.getFullYear();
+      const mo = pad2(d.getMonth()+1);
+      const da = pad2(d.getDate());
+      return `${y}-${mo}-${da}`;
+    }
+
+    function fmtDateTime(d){
+      const y = d.getFullYear();
+      const mo = pad2(d.getMonth()+1);
+      const da = pad2(d.getDate());
+      const hh = pad2(d.getHours());
+      const mm = pad2(d.getMinutes());
+      const ss = pad2(d.getSeconds());
+      return `${y}-${mo}-${da} ${hh}:${mm}:${ss}`;
+    }
+
+    function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+    function bump(el){
+      // pieni “tick” animaatio kun arvo vaihtuu
+      el.style.transform = "translateY(-2px)";
+      el.style.opacity = "0.92";
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          el.style.transform = "translateY(0)";
+          el.style.opacity = "1";
+        }, 80);
+      });
+    }
+
+    let prev = {d:null,h:null,m:null,s:null};
+
+    function setVal(id, valKey, val){
+      const el = document.getElementById(id);
+      const txt = String(val);
+      if (prev[valKey] !== txt){
+        el.textContent = txt;
+        bump(el);
+        prev[valKey] = txt;
+      }
+    }
+
+    function update(){
+      const now = new Date();
+      let diff = END.getTime() - now.getTime();
+
+      if (diff <= 0){
+        setVal("d","d",0);
+        setVal("h","h","00");
+        setVal("m","m","00");
+        setVal("s","s","00");
+        document.getElementById("line").textContent = "Done.";
+        document.getElementById("bar").style.width = "100%";
+        document.getElementById("pct").textContent = "100%";
+      } else {
+        const totalSeconds = Math.floor(diff / 1000);
+
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const mins = Math.floor((totalSeconds % 3600) / 60);
+        const secs = totalSeconds % 60;
+
+        setVal("d","d",days);
+        setVal("h","h",pad2(hours));
+        setVal("m","m",pad2(mins));
+        setVal("s","s",pad2(secs));
+
+        document.getElementById("line").textContent = "time remaining";
+
+        const passedMs = now.getTime() - START.getTime();
+        const totalMs = END.getTime() - START.getTime();
+        const progress = clamp(passedMs / totalMs, 0, 1);
+        const pct = Math.round(progress * 100);
+
+        document.getElementById("bar").style.width = pct + "%";
+        document.getElementById("pct").textContent = pct + "%";
+      }
+
+      const passedDays = Math.max(0, Math.floor((now.getTime() - START.getTime()) / (24*60*60*1000)));
+      document.getElementById("start").textContent = fmtDate(START);
+      document.getElementById("end").textContent = fmtDate(END);
+      document.getElementById("passed").textContent = `${passedDays} days passed`;
+      document.getElementById("now").textContent = `Now: ${fmtDateTime(now)}`;
+    }
+
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
